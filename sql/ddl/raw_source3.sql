@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS raw.source3 (
+    boardid            varchar(16),
+    secid              varchar(50),
+    tradedate          date,
+    shortname          varchar(200),
+    name               varchar(800),
+    close              double precision,
+    open               double precision,
+    high               double precision,
+    low                double precision,
+    value              double precision,
+    duration           integer,
+    yield              double precision,
+    decimals           integer,
+    capitalization     double precision,
+    currencyid         varchar(10),
+    divisor            double precision,
+    tradingsession     varchar(5),
+    volume             double precision,
+    trade_session_date date,
+    recalc_date        date,
+    PRIMARY KEY (boardid, secid, tradedate)
+);
