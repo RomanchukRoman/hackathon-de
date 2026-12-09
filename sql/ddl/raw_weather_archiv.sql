@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS raw.source2 (
+CREATE TABLE IF NOT EXISTS raw.weather_archiv (
     local_time_moscow  timestamp         NOT NULL,
     t                  double precision,
     po                 double precision,

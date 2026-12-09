@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS raw.source3 (
+CREATE TABLE IF NOT EXISTS raw.moex (
     boardid            varchar(16),
     secid              varchar(50),
     tradedate          date,

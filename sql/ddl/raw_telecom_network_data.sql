@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS raw.source1 (
+CREATE TABLE IF NOT EXISTS raw.telecom_network_data (
     "timestamp"       timestamp        NOT NULL,
     tower_id          smallint         NOT NULL,
     users_connected   integer,
