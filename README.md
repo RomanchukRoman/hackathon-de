@@ -1,20 +1,15 @@
 ## Локальное окружение
 
 ### Требования
-- Docker Desktop (Windows: с WSL2), доступно не менее 4 ГБ памяти.
-- Свободные порты 8080 (Airflow) и 5433 (БД хранилища).
-
-### Состав
-- `airflow-apiserver`, `airflow-scheduler`, `airflow-dag-processor` — Airflow, LocalExecutor.
-- `postgres` — служебная БД Airflow.
-- `dwh-postgres` — БД хранилища (схемы `stg`, `dds`).
+- Docker Desktop 
+- Свободные порты 8080 (Airflow) и 5433 (БД Postgres).
 
 ### Первый запуск
 1. Клонировать репозиторий и перейти на ветку:
    ```
    git clone https://github.com/RomanchukRoman/hackathon-de.git
    cd hackathon-de
-   git switch feature_new
+   git switch <нужная ветка>
    ```
 2. Создать `.env` из образца:
    ```
