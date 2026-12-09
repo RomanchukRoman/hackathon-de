@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS raw.weather_archiv (
     e                  varchar(150),
     tg                 double precision,
     e_prime            varchar(150),
-    sss                double precision,
+    sss                text,
     loaded_at          timestamptz       NOT NULL DEFAULT now(),
     PRIMARY KEY (local_time_moscow)
 );

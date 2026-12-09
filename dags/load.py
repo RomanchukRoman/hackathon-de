@@ -5,7 +5,7 @@ import pandas as pd
 
 from datetime import datetime
 from airflow import DAG
-from airflow.operators.python_operator import PythonOperator
+from airflow.providers.standard.operators.python import PythonOperator
 from airflow.providers.postgres.hooks.postgres import PostgresHook
 
 
@@ -85,7 +85,7 @@ def load_source3(filename, pg_table, pg_schema):
 with DAG(
         'load_raw',
         catchup=False,
-        schedule_interval=None,
+        schedule=None,
         start_date=datetime(2025, 1, 1),
 ) as dag:
     setup = PythonOperator(

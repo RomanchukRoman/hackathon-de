@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS raw.moex (
     currencyid         varchar(10),
     divisor            double precision,
     tradingsession     varchar(5),
-    volume             double precision,
+    volume             text,
     trade_session_date date,
     recalc_date        date,
     PRIMARY KEY (boardid, secid, tradedate)
