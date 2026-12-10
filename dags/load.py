@@ -141,12 +141,38 @@ with DAG(
                    'pg_table': 'moex',
                    'pg_schema': 'raw'})
 
+    create_dds_tables = PythonOperator(
+        task_id='create_dds_tables',
+        python_callable=run_sql_file,
+        op_kwargs={'relative_path': 'ddl/DDS_all_tables_create.sql'})
+
+    load_dim_date = PythonOperator(
+        task_id='DDS_load_dim_date',
+        python_callable=run_sql_file,
+        op_kwargs={'relative_path': 'dml/DDS_dim_date.sql'})
+
+    load_fct_network_kpi_data = PythonOperator(
+        task_id='DDS_load_fct_network_kpi_data',
+        python_callable=run_sql_file,
+        op_kwargs={'relative_path': 'dml/DDS_fct_network_kpi_data.sql'})
+
+    load_fct_weather_observation = PythonOperator(
+        task_id='DDS_load_fct_weather_observation',
+        python_callable=run_sql_file,
+        op_kwargs={'relative_path': 'dml/DDS_fct_weather_observation.sql'})
+
+    load_fct_moex_index_daily = PythonOperator(
+        task_id='DDS_load_fct_moex_index_daily',
+        python_callable=run_sql_file,
+        op_kwargs={'relative_path': 'dml/DDS_fct_moex_index_daily.sql'})
 
 
-setup >> [create_telecom_network_data, create_weather_archiv, create_moex]
+setup >> [create_telecom_network_data, create_weather_archiv, create_moex, create_dds_tables]
 
 create_telecom_network_data >> upload_telecom_network_data
 create_weather_archiv >> upload_weather_archiv
 create_moex >> upload_moex
 
-#[upload_telecom_network_data, upload_weather_archiv, upload_moex] >> update_next_layer    НА БУДУЩЕЕ
+[upload_telecom_network_data, upload_weather_archiv, upload_moex] >> load_dim_date
+
+load_dim_date>> [load_fct_network_kpi_data, load_fct_weather_observation, load_fct_moex_index_daily]
