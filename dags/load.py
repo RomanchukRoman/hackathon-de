@@ -5,7 +5,7 @@ import pandas as pd
 
 from datetime import datetime
 from airflow import DAG
-from airflow.operators.python_operator import PythonOperator
+from airflow.providers.standard.operators.python import PythonOperator
 from airflow.providers.postgres.hooks.postgres import PostgresHook
 
 
@@ -85,7 +85,7 @@ def load_source3(filename, pg_table, pg_schema):
 with DAG(
         'load_raw',
         catchup=False,
-        schedule_interval=None,
+        schedule=None,
         start_date=datetime(2025, 1, 1),
 ) as dag:
     setup = PythonOperator(
@@ -95,59 +95,84 @@ with DAG(
 
 
 
-    create_source1 = PythonOperator(
-        task_id='create_source1',
+    create_telecom_network_data = PythonOperator(
+        task_id='create_telecom_network_data',
         python_callable=run_sql_file,
-        op_kwargs={'relative_path': 'ddl/raw_source1.sql'})
+        op_kwargs={'relative_path': 'ddl/raw_telecom_network_data.sql'})
 
 
 
-    create_source2 = PythonOperator(
-        task_id='create_source2',
+    create_weather_archiv = PythonOperator(
+        task_id='create_weather_archiv',
         python_callable=run_sql_file,
-        op_kwargs={'relative_path': 'ddl/raw_source2.sql'})
+        op_kwargs={'relative_path': 'ddl/raw_weather_archiv.sql'})
 
 
 
-    create_source3 = PythonOperator(
-        task_id='create_source3',
+    create_moex = PythonOperator(
+        task_id='create_moex',
         python_callable=run_sql_file,
-        op_kwargs={'relative_path': 'ddl/raw_source3.sql'})
+        op_kwargs={'relative_path': 'ddl/raw_moex.sql'})
 
 
 
-    upload_source1 = PythonOperator(
-        task_id='upload_source1',
+    upload_telecom_network_data = PythonOperator(
+        task_id='upload_telecom_network_data',
         python_callable=load_source1,
         op_kwargs={'filename': 'source1.csv',
-                   'pg_table': 'source1',
+                   'pg_table': 'telecom_network_data',
                    'pg_schema': 'raw'})
 
 
 
-    upload_source2 = PythonOperator(
-        task_id='upload_source2',
+    upload_weather_archiv = PythonOperator(
+        task_id='upload_weather_archiv',
         python_callable=load_source2,
         op_kwargs={'filename': 'source2.csv',
-                   'pg_table': 'source2',
+                   'pg_table': 'weather_archiv',
                    'pg_schema': 'raw'})
 
 
 
-    upload_source3 = PythonOperator(
-        task_id='upload_source3',
+    upload_moex = PythonOperator(
+        task_id='upload_moex',
         python_callable=load_source3,
         op_kwargs={'filename': 'source3_raw.json',
-                   'pg_table': 'source3',
+                   'pg_table': 'moex',
                    'pg_schema': 'raw'})
 
+    create_dds_tables = PythonOperator(
+        task_id='create_dds_tables',
+        python_callable=run_sql_file,
+        op_kwargs={'relative_path': 'ddl/DDS_all_tables_create.sql'})
+
+    load_dim_date = PythonOperator(
+        task_id='DDS_load_dim_date',
+        python_callable=run_sql_file,
+        op_kwargs={'relative_path': 'dml/DDS_dim_date.sql'})
+
+    load_fct_network_kpi_data = PythonOperator(
+        task_id='DDS_load_fct_network_kpi_data',
+        python_callable=run_sql_file,
+        op_kwargs={'relative_path': 'dml/DDS_fct_network_kpi_data.sql'})
+
+    load_fct_weather_observation = PythonOperator(
+        task_id='DDS_load_fct_weather_observation',
+        python_callable=run_sql_file,
+        op_kwargs={'relative_path': 'dml/DDS_fct_weather_observation.sql'})
+
+    load_fct_moex_index_daily = PythonOperator(
+        task_id='DDS_load_fct_moex_index_daily',
+        python_callable=run_sql_file,
+        op_kwargs={'relative_path': 'dml/DDS_fct_moex_index_daily.sql'})
 
 
-setup >> [create_source1, create_source2, create_source3]
+setup >> [create_telecom_network_data, create_weather_archiv, create_moex, create_dds_tables]
 
-create_source1 >> upload_source1
-create_source2 >> upload_source2
-create_source3 >> upload_source3
+create_telecom_network_data >> upload_telecom_network_data
+create_weather_archiv >> upload_weather_archiv
+create_moex >> upload_moex
 
+[upload_telecom_network_data, upload_weather_archiv, upload_moex] >> load_dim_date
 
-#[upload_source1, upload_source2, upload_source3] >> update_next_layer    НА БУДУЩЕЕ
+load_dim_date>> [load_fct_network_kpi_data, load_fct_weather_observation, load_fct_moex_index_daily]

@@ -1,3 +1,5 @@
 *.pdf
 AGENTS.md
 TEAM_LOG.md
+.env
+logs/
