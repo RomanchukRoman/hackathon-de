@@ -1,0 +1,6 @@
+network_metric,correlation,observations_count
+users_connected,-0.07538058739271086,19
+download_speed,0.31636891614979756,19
+upload_speed,-0.003780045169380296,19
+latency,0.03567680170484081,19
+congestion_rate,-0.14994259381040542,19
