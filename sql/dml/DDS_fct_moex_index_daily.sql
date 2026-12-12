@@ -14,13 +14,10 @@ WITH src AS (
         round("close"::numeric, 4) AS close_level,
         round(high::numeric, 4)    AS high_level,
         round(low::numeric, 4)     AS low_level,
-        round(value::numeric, 2)   AS value,
+        round(value::numeric, 2)          AS value,
         round(capitalization::numeric, 2) AS capitalization,
         currencyid,
-        ROW_NUMBER() OVER (
-            PARTITION BY boardid, secid, tradedate 
-            ORDER BY tradedate
-        ) AS rn
+        ROW_NUMBER() OVER (PARTITION BY boardid, secid, tradedate ORDER BY tradedate) AS rn
     FROM raw.moex
 ),
 ---определяем записи, которые не проходят логическую валидацию и записываем их в карантин
@@ -53,14 +50,11 @@ quarantined AS (
     SELECT 'fct_moex_index_daily', error_type, reason, row_data FROM failed
     RETURNING 1
 )
-INSERT INTO dds.fct_moex_index_daily (...)
-SELECT ... FROM src s
-WHERE NOT EXISTS (
-    SELECT 1 FROM failed f
-    WHERE f.boardid = s.boardid AND f.secid = s.secid AND f.trade_date = s.trade_date
+INSERT INTO dds.fct_moex_index_daily (
+    boardid, secid, trade_date, shortname,
+    open_level, close_level, high_level, low_level,
+    value, capitalization, currencyid
 )
-AND s.trade_date >= '2025-01-01'::date
-AND s.trade_date < '2025-02-01'::date;
 SELECT s.boardid, s.secid, s.trade_date, s.shortname,
        s.open_level, s.close_level, s.high_level, s.low_level,
        s.value, s.capitalization, s.currencyid
@@ -68,5 +62,6 @@ FROM src s
 WHERE NOT EXISTS (
     SELECT 1 FROM failed f
     WHERE f.boardid = s.boardid AND f.secid = s.secid AND f.trade_date = s.trade_date
-);
-
+)
+AND s.trade_date >= '2025-01-01'::date
+AND s.trade_date < '2025-02-01'::date;
