@@ -179,6 +179,12 @@ with DAG(
         python_callable=run_sql_file,
         op_kwargs={'relative_path': 'dml/DDS_fct_moex_index_daily.sql'})
 
+        
+    generate_dq_report = PythonOperator(
+        task_id='generate_dq_report',
+        python_callable=run_sql_file,
+        op_kwargs={'relative_path': 'dml/DQ_report.sql'})
+
 
 
     # Создание аналитических витрин CDM
@@ -224,14 +230,13 @@ create_moex >> upload_moex
 
 load_dim_date >> [load_fct_network_kpi_data, load_fct_weather_observation, load_fct_moex_index_daily]
 
-
-
-
-# Загрузка CDM после успешного наполнения DDS
-
+# Отчёт о качестве после загрузки всех фактовых таблиц
 [load_fct_network_kpi_data,
  load_fct_weather_observation,
- load_fct_moex_index_daily] >> create_cdm_tower_kpi_hourly
+ load_fct_moex_index_daily] >> generate_dq_report
+
+# Загрузка CDM после отчёта
+generate_dq_report >> create_cdm_tower_kpi_hourly
 
 create_cdm_tower_kpi_hourly >> create_cdm_tower_kpi_daily
 

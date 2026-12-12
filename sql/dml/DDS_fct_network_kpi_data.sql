@@ -83,7 +83,7 @@ quarantined AS (
     WHERE s.upload_speed <= 0
     RETURNING 1
 )
---Загрузка данных в целевую  таблицу
+--Загрузка данных в целевую фактовую таблицу
 INSERT INTO dds.fct_network_kpi_data
     (tower_id, measured_at, users_connected, download_speed,
      upload_speed, latency, weather, congestion)

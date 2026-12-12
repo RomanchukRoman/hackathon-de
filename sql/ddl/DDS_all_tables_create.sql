@@ -78,3 +78,19 @@ CREATE TABLE IF NOT EXISTS dds.dq_quarantine (
 	row_data        jsonb       NOT NULL,
 	load_dt         timestamp   NOT NULL DEFAULT now()
 	);
+
+-- Типизация ошибок для карантина
+ALTER TABLE dds.dq_quarantine
+ADD COLUMN IF NOT EXISTS error_type VARCHAR(50);
+
+-- Отчёт о качестве данных
+CREATE TABLE IF NOT EXISTS dds.dq_report (
+    report_id       SERIAL      PRIMARY KEY,
+    report_dt       TIMESTAMP   NOT NULL DEFAULT now(),
+    table_name      TEXT        NOT NULL,
+    total_records   INT         NOT NULL,
+    passed_records  INT         NOT NULL,
+    failed_records  INT         NOT NULL,
+    error_type      TEXT,
+    error_count     INT
+);
