@@ -32,31 +32,34 @@ WITH src AS (
 ),
 ---определяем записи, которые не проходят логическую валидацию и записываем их в карантин
 failed AS (
-    SELECT s.observed_at, c.error_type, c.reason, to_jsonb(s) AS row_data
+    SELECT s.observed_at, s.rn,                 -- ← rn тоже протаскиваем
+           c.error_type, c.reason, to_jsonb(s) AS row_data
     FROM src s
     CROSS JOIN LATERAL (VALUES
-        ('INVALID_RANGE', 'humidity not in 0..100',      s.humidity < 0 OR s.humidity > 100),
-        ('INVALID_RANGE', 'wind_speed < 0',              s.wind_speed < 0), 
-        ('INVALID_RANGE', 'visibility_km < 0',           s.visibility_km < 0),
-        ('INVALID_RANGE', 'precipitation_mm < 0',        s.precipitation_mm < 0),
-        ('INVALID_RANGE', 'precipitation_hours <= 0',    s.precipitation_hours <= 0),
-        ('INVALID_RANGE', 'snow_depth_cm < 0',           s.snow_depth_cm < 0),
-        ('INVALID_RANGE', 'temperature not in -60..50',  s.temperature < -60 OR s.temperature > 50),
+        ('INVALID_RANGE', 'humidity not in 0..100',     s.humidity < 0 OR s.humidity > 100),
+        ('INVALID_RANGE', 'wind_speed < 0',             s.wind_speed < 0),
+        ('INVALID_RANGE', 'visibility_km < 0',          s.visibility_km < 0),
+        ('INVALID_RANGE', 'precipitation_mm < 0',       s.precipitation_mm < 0),
+        ('INVALID_RANGE', 'precipitation_hours <= 0',   s.precipitation_hours <= 0),
+        ('INVALID_RANGE', 'snow_depth_cm < 0',          s.snow_depth_cm < 0),
+        ('INVALID_RANGE', 'temperature not in -60..50', s.temperature < -60 OR s.temperature > 50),
         ('DUPLICATE',     'duplicate key (city, observed_at)', s.rn > 1),
-        ('STALE_DATA',    'observed_at out of 2025-01 range', s.observed_at < '2025-01-01'::timestamp OR s.observed_at >= '2025-02-01'::timestamp),
-        ('NULL_VALUE',    'observed_at is NULL',         s.observed_at IS NULL),
-        ('NULL_VALUE',    'temperature is NULL',         s.temperature IS NULL),
-        ('NULL_VALUE',    'humidity is NULL',            s.humidity IS NULL),
-        ('NULL_VALUE',    'wind_speed is NULL',          s.wind_speed IS NULL)
+        ('STALE_DATA',    'observed_at out of 2025-01 range',
+                          s.observed_at < '2025-01-01'::timestamp OR s.observed_at >= '2025-02-01'::timestamp),
+        ('NULL_VALUE',    'observed_at is NULL',        s.observed_at IS NULL),
+        ('NULL_VALUE',    'temperature is NULL',        s.temperature IS NULL),
+        ('NULL_VALUE',    'humidity is NULL',           s.humidity IS NULL),
+        ('NULL_VALUE',    'wind_speed is NULL',         s.wind_speed IS NULL)
     ) AS c(error_type, reason, is_bad)
     WHERE c.is_bad
-)
----записи не прошедшие логическую проверку записываем в карантин для дальнейшего ручного рассмотрения и корректировки
+),    
+---записи не прошедшие логическую проверку записываем в карантин для дальнейшего ручного рассмотрения и корректировки                                         
 quarantined AS (
-    INSERT INTO dds.dq_quarantine (table_name, error_type, reason, row_data)
+    INSERT INTO dds.dq_quarantine (table_name, error_type, reason, row_data)   
     SELECT 'fct_weather_observation', error_type, reason, row_data FROM failed
     RETURNING 1
 )
+
 INSERT INTO dds.fct_weather_observation (
     city, observed_at, temperature, pressure_station, pressure_sea,
     humidity, wind_direction, wind_speed, cloud_cover, visibility_km,
@@ -66,7 +69,13 @@ SELECT s.city, s.observed_at, s.temperature, s.pressure_station, s.pressure_sea,
        s.humidity, s.wind_direction, s.wind_speed, s.cloud_cover, s.visibility_km,
        s.dew_point, s.precipitation_mm, s.precipitation_hours, s.snow_depth_cm, s.weather_text
 FROM src s
-WHERE NOT EXISTS (SELECT 1 FROM failed f WHERE f.observed_at = s.observed_at)
+WHERE s.rn = 1
+  AND s.observed_at IS NOT NULL
+  AND NOT EXISTS (
+      SELECT 1 FROM failed f
+      WHERE f.observed_at = s.observed_at
+        AND f.rn = s.rn
+  )
   AND s.observed_at >= '2025-01-01'::timestamp
   AND s.observed_at < '2025-02-01'::timestamp;
 

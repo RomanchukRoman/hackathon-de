@@ -22,7 +22,7 @@ WITH src AS (
 ),
 ---определяем записи, которые не проходят логическую валидацию и записываем их в карантин
 failed AS (
-    SELECT s.boardid, s.secid, s.trade_date, c.error_type, c.reason, to_jsonb(s) AS row_data
+    SELECT s.boardid, s.secid, s.trade_date, s.rn, c.error_type, c.reason, to_jsonb(s) AS row_data
     FROM src s
     CROSS JOIN LATERAL (VALUES
         ('INVALID_RANGE', 'open_level <= 0',               s.open_level  <= 0),
@@ -59,9 +59,16 @@ SELECT s.boardid, s.secid, s.trade_date, s.shortname,
        s.open_level, s.close_level, s.high_level, s.low_level,
        s.value, s.capitalization, s.currencyid
 FROM src s
-WHERE NOT EXISTS (
-    SELECT 1 FROM failed f
-    WHERE f.boardid = s.boardid AND f.secid = s.secid AND f.trade_date = s.trade_date
-)
-AND s.trade_date >= '2025-01-01'::date
-AND s.trade_date < '2025-02-01'::date;
+WHERE s.rn = 1                                 
+  AND s.boardid IS NOT NULL                   
+  AND s.secid IS NOT NULL
+  AND s.trade_date IS NOT NULL
+  AND NOT EXISTS (
+      SELECT 1 FROM failed f
+      WHERE f.boardid = s.boardid
+        AND f.secid = s.secid
+        AND f.trade_date = s.trade_date
+        AND f.rn = s.rn                        
+  )
+  AND s.trade_date >= '2025-01-01'::date
+  AND s.trade_date < '2025-02-01'::date;
