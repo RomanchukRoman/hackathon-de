@@ -26,6 +26,19 @@ def run_sql_file(relative_path):
 
 
 
+# Наполнение витрины CDM и вывод количества записей
+def load_cdm_table(relative_path, table_name):
+    run_sql_file(relative_path)
+
+    postgres_hook = PostgresHook(postgres_conn_id)
+    row_count = postgres_hook.get_first(
+        f'SELECT count(*) FROM {table_name}')[0]
+
+    print(f'{table_name}: {row_count} rows')
+
+
+
+
 def upload_static_to_raw(df, pg_table, pg_schema):
     postgres_hook = PostgresHook(postgres_conn_id)
 
@@ -167,6 +180,40 @@ with DAG(
         op_kwargs={'relative_path': 'dml/DDS_fct_moex_index_daily.sql'})
 
 
+
+    # Создание аналитических витрин CDM
+
+    create_cdm_tower_kpi_hourly = PythonOperator(
+        task_id='CDM_create_tower_kpi_hourly',
+        python_callable=run_sql_file,
+        op_kwargs={'relative_path': 'ddl/cdm_tower_kpi_hourly.sql'})
+
+    create_cdm_tower_kpi_daily = PythonOperator(
+        task_id='CDM_create_tower_kpi_daily',
+        python_callable=run_sql_file,
+        op_kwargs={'relative_path': 'ddl/cdm_tower_kpi_daily.sql'})
+
+
+
+    # Наполнение аналитических витрин CDM
+
+    load_cdm_tower_kpi_hourly = PythonOperator(
+        task_id='CDM_load_tower_kpi_hourly',
+        python_callable=load_cdm_table,
+        op_kwargs={
+            'relative_path': 'dml/cdm_tower_kpi_hourly.sql',
+            'table_name': 'cdm.tower_kpi_hourly'})
+
+    load_cdm_tower_kpi_daily = PythonOperator(
+        task_id='CDM_load_tower_kpi_daily',
+        python_callable=load_cdm_table,
+        op_kwargs={
+            'relative_path': 'dml/cdm_tower_kpi_daily.sql',
+            'table_name': 'cdm.tower_kpi_daily'})
+
+
+
+
 setup >> [create_telecom_network_data, create_weather_archiv, create_moex, create_dds_tables]
 
 create_telecom_network_data >> upload_telecom_network_data
@@ -175,4 +222,17 @@ create_moex >> upload_moex
 
 [upload_telecom_network_data, upload_weather_archiv, upload_moex] >> load_dim_date
 
-load_dim_date>> [load_fct_network_kpi_data, load_fct_weather_observation, load_fct_moex_index_daily]
+load_dim_date >> [load_fct_network_kpi_data, load_fct_weather_observation, load_fct_moex_index_daily]
+
+
+
+
+# Загрузка CDM после успешного наполнения DDS
+
+[load_fct_network_kpi_data,
+ load_fct_weather_observation,
+ load_fct_moex_index_daily] >> create_cdm_tower_kpi_hourly
+
+create_cdm_tower_kpi_hourly >> create_cdm_tower_kpi_daily
+
+create_cdm_tower_kpi_daily >> [load_cdm_tower_kpi_hourly, load_cdm_tower_kpi_daily]

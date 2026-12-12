@@ -1,0 +1,16 @@
+network_metric,weather_metric,correlation,observations_count
+users_connected,temperature,-0.051279475637678665,240
+users_connected,humidity,-0.010864472694964256,240
+users_connected,wind_speed,0.10808350594010044,240
+download_speed,temperature,-0.014046632615738304,240
+download_speed,humidity,0.013644356939442277,240
+download_speed,wind_speed,-0.0472097283064719,240
+upload_speed,temperature,0.0814804750139149,240
+upload_speed,humidity,0.07590047894822376,240
+upload_speed,wind_speed,-0.09247180406178128,240
+latency,temperature,-0.03164214619881065,240
+latency,humidity,-0.04579068213625941,240
+latency,wind_speed,0.06964003294443477,240
+congestion_rate,temperature,-0.036424523319230705,240
+congestion_rate,humidity,0.017938490466004473,240
+congestion_rate,wind_speed,0.0011288152911104264,240
