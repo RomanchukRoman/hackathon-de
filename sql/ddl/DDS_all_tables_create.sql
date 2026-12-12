@@ -70,18 +70,15 @@ CREATE TABLE IF NOT EXISTS dds.fct_moex_index_daily (
     PRIMARY KEY (boardid, secid, trade_date)
 );
 
---Таблица для записей не прошедших валидацию для загрузки в DDS для последующего разбора
+-- Таблица для записей не прошедших валидацию для загрузки в DDS для последующего разбора
 CREATE TABLE IF NOT EXISTS dds.dq_quarantine (
-	quarantine_id   serial      NOT NULL primary key,
-	table_name      text        NOT NULL,
-	reason          text        NOT NULL,
-	row_data        jsonb       NOT NULL,
-	load_dt         timestamp   NOT NULL DEFAULT now()
-	);
-
--- Типизация ошибок для карантина
-ALTER TABLE dds.dq_quarantine
-ADD COLUMN IF NOT EXISTS error_type VARCHAR(50);
+    quarantine_id   serial      NOT NULL PRIMARY KEY,
+    table_name      text        NOT NULL,
+    error_type      varchar(50) NOT NULL,
+    reason          text        NOT NULL,
+    row_data        jsonb       NOT NULL,
+    load_dt         timestamp   NOT NULL DEFAULT now()
+);
 
 -- Отчёт о качестве данных
 CREATE TABLE IF NOT EXISTS dds.dq_report (
