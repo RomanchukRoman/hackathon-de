@@ -7,7 +7,9 @@
 - Наталья Шитова: таблицы `dds`, загрузка в них, Docker и инструкция запуска.
 - Анна Константинова: проверки качества, карантин и отчет `dds.dq_report`.
 - Сергей Шевченко: витрины `cdm`, графики и их загрузка в том же DAG.
-- Айдар Фархутдинов: предлагал схему слоев. В репозиторий вошло описание по тем таблицам, которые реально загружаются.
+- Айдар Фархутдинов: предлагал схему слоев. 
+
+Презентация: https://docs.google.com/presentation/d/1lOPr_FrZWkP3tMNYwAmn6f-bvUbZSLWjaezPeIBoRLk/edit
 
 Мы берем данные о вышках связи за январь 2025, погоду Москвы и индекс Мосбиржи IMOEX, складываем их в базу и готовим таблицы для графиков.
 
@@ -28,27 +30,27 @@
 
 1. Клонировать репозиторий и перейти на ветку:
    ```
-    git clone https://github.com/RomanchukRoman/hackathon-de.git
-    cd hackathon-de
-    git switch <нужная ветка>
+     git clone https://github.com/RomanchukRoman/hackathon-de.git
+     cd hackathon-de
+     git switch <нужная ветка>
    ```
 2. Создать `.env` из образца:
    ```
-    copy .env.example .env
+     copy .env.example .env
    ```
 3. Инициализировать Airflow (один раз):
    ```
-    docker compose up airflow-init
+     docker compose up airflow-init
    ```
 
-    Дождаться `exited with code 0` и нажать Ctrl+C, если окно не закрылось.
+     Дождаться `exited with code 0` и нажать Ctrl+C, если окно не закрылось.
 4. Запустить сервисы:
    ```
-    docker compose up -d
-    docker compose ps
+     docker compose up -d
+     docker compose ps
    ```
 
-    Подождать 1–2 минуты, пока `airflow-apiserver` станет `healthy`.
+     Подождать 1–2 минуты, пока `airflow-apiserver` станет `healthy`.
 
 ### Доступ
 
